@@ -79,3 +79,11 @@ Pick another sleep screen in the same menu, and delete the file from `patches/` 
 An original layout drawing on the visual language of Atlus game menus. It is not affiliated with or
 endorsed by Atlus or SEGA, and it contains no assets from their games. The preview shows a sample book
 cover, which belongs to its publisher.
+
+The sleep screen hook and menu entry are based on
+[Book Receipt](https://github.com/omer-faruq/koreader-user-patches/blob/main/2-book-receipt-shortcut-and-lockscreen.lua)
+by omer-faruq (GPL-3.0).
+
+## License
+
+[GPL-3.0](LICENSE)
