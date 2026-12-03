@@ -6,6 +6,14 @@ angle, a ransom-note title, a tilted calendar card, and a slanted menu with your
 
 <p align="center"><img src="screenshots/preview.png" width="420" alt="Phantom menu sleep screen preview"></p>
 
+On colour e-ink screens it can also be drawn in blue, yellow or red (mockups; colours look softer on a real screen):
+
+<p align="center">
+  <img src="screenshots/preview-persona3.png" width="260" alt="Persona 3 theme, blue">
+  <img src="screenshots/preview-persona4.png" width="260" alt="Persona 4 theme, yellow">
+  <img src="screenshots/preview-persona5.png" width="260" alt="Persona 5 theme, red">
+</p>
+
 Everything on it comes from the book that is open when the device goes to sleep:
 
 | On screen | Comes from |
