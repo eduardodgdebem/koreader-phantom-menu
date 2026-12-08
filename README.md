@@ -6,7 +6,7 @@ angle, a ransom-note title, a tilted calendar card, and a slanted menu with your
 
 <p align="center"><img src="screenshots/preview.png" width="420" alt="Phantom menu sleep screen preview"></p>
 
-On colour e-ink screens it can also be drawn in blue, yellow or red (mockups; colours look softer on a real screen):
+On colour e-ink screens it can also be drawn in blue, yellow or red (colours look softer on a real screen):
 
 <p align="center">
   <img src="screenshots/preview-persona3.png" width="260" alt="Persona 3 theme, blue">
