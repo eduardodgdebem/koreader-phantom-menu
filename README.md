@@ -21,6 +21,7 @@ Everything on it comes from the book that is open when the device goes to sleep:
 | Ransom-note title | the book's title (text in parentheses is dropped; long titles wrap to up to 3 lines) |
 | Tilted cover and the art texture behind it | the book's cover |
 | Menu: *Resume · Progress · Time* | current page, percentage read, and time left from KOReader's reading statistics |
+| Progress bar | the *Progress* row fills up with the percentage read |
 | Last menu row | *Series · Book n* when the book has a series, otherwise *Author* |
 | Calendar card | today's date, weekday, and time of day (*Morning*, *Afternoon*, *Late night*, …) |
 | Bottom ticker | author and series |
