@@ -289,6 +289,22 @@ local function face(name, px)
     return Font:getFace(name, px * 1000 / Screen:scaleBySize(1000))
 end
 
+-- TextWidget only paints in greys, so on colour buffers the text is drawn as a mask and then coloured
+local function paintText(tw, bb, x, y, color)
+    if not rgb_mode then
+        tw:paintTo(bb, x, y)
+        return
+    end
+    local size = tw:getSize()
+    local pad = math.ceil(size.h / 4) -- room for slanted letters that lean out of their box
+    local mask = Blitbuffer.new(size.w + 2 * pad, size.h, Blitbuffer.TYPE_BB8)
+    mask:fill(C8(0x00))
+    tw.fgcolor = C8(0xFF)
+    tw:paintTo(mask, pad, 0)
+    bb:colorblitFromRGB32(mask, x - pad, y, 0, 0, size.w + 2 * pad, size.h, bbColor(color))
+    mask:free()
+end
+
 -- anchor: "l", "m" or "r" on x, "t" or "m" on y; returns the text size
 local function drawText(bb, text, font_name, px, color, x, y, ax, ay, max_width)
     local tw = TextWidget:new {
@@ -300,7 +316,7 @@ local function drawText(bb, text, font_name, px, color, x, y, ax, ay, max_width)
     local size = tw:getSize()
     local dx = (ax == "r" and size.w) or (ax == "m" and size.w / 2) or 0
     local dy = (ay == "m" and size.h / 2) or 0
-    tw:paintTo(bb, math.floor(x - dx), math.floor(y - dy))
+    paintText(tw, bb, math.floor(x - dx), math.floor(y - dy), color)
     tw:free()
     return size
 end
@@ -320,11 +336,12 @@ local function ransom(dst, mask, x, y, text, size, rand, theme, opts)
             local r = rand()
             local inv = r < inv_ratio
             local on_accent = not inv and r > 1 - accent_ratio
+            local text_color = inv and theme.paper or (on_accent and theme.on_accent or theme.ink)
             local tw = TextWidget:new {
                 text = ch,
                 face = face(RANSOM_FACES[math.min(#RANSOM_FACES, math.floor(rand(1, #RANSOM_FACES + 1)))],
                     math.floor(size * RANSOM_SCALES[math.min(3, math.floor(rand(1, 4)))])),
-                fgcolor = bbColor(inv and theme.paper or (on_accent and theme.on_accent or theme.ink)),
+                fgcolor = bbColor(text_color),
             }
             local sz = tw:getSize()
             local pad = math.floor(size * 0.1)
@@ -332,7 +349,7 @@ local function ransom(dst, mask, x, y, text, size, rand, theme, opts)
             local w, h = sz.w + 2 * (pad + rim), sz.h + 2 * rim
             local tile = newBB(w, h, on_accent and theme.accent or theme.paper)
             if inv then paintRect(tile, rim, rim, w - 2 * rim, h - 2 * rim, theme.ink) end
-            tw:paintTo(tile, rim + pad, rim)
+            paintText(tw, tile, rim + pad, rim, text_color)
             tw:free()
             local deg = rand(-14, 14)
             local cx = x + w / 2
@@ -588,11 +605,45 @@ local function drawPhantom(canvas, book, cover, theme)
             local x = (40 + (i - 1) * 44) * k
             if i == 2 then
                 local shape = { x - 30 * k, y + 10 * k, x + 900 * k, y - 20 * k, x + 870 * k, y + 190 * k, x - 10 * k, y + 170 * k }
+                -- The row is also a progress bar: it is drawn twice, plain and with its colours swapped,
+                -- and the bar shows the other copy up to the percentage. Black and white fills in black;
+                -- colour themes start dark with a border in the theme colour and fill in that colour.
+                local pct = math.max(0, math.min(100, book.pct))
+                local fills_colour = theme ~= THEMES.classic
+                local swapped = setmetatable({ paper = theme.ink, ink = theme.paper }, { __index = theme })
+                local function content(target, th, value_color)
+                    -- a fresh random sequence for each copy, so both get the same letters
+                    ransom(target, mask, x + 10 * k, y + 22 * k, row[1], 70 * k, newRandom(stringSeed(book.title .. "|progress")), th,
+                        { inv_ratio = 0.35, outline = false, no_accent = true })
+                    drawText(target, row[2], FONT.sans_bi, 110 * k, value_color, x + 860 * k, y + 90 * k, "r", "m")
+                end
+                local rcx, rcy = centroid(shape)
+                local inner
                 fillPoly(layer, shape, theme.accent)
                 fillPoly(mask, shape, MASK_ON)
-                ransom(layer, mask, x + 10 * k, y + 22 * k, row[1], 70 * k, rand, theme,
-                    { inv_ratio = 0.35, outline = false, no_accent = true })
-                drawText(layer, row[2], FONT.sans_bi, 110 * k, theme.on_accent, x + 860 * k, y + 90 * k, "r", "m")
+                if fills_colour then
+                    inner = grow(shape, rcx, rcy, -7 * k)
+                    fillPoly(layer, inner, theme.ink)
+                    content(layer, swapped, theme.accent)
+                else
+                    inner = grow(shape, rcx, rcy, -15 * k)
+                    fillPoly(layer, grow(shape, rcx, rcy, -10 * k), theme.ink) -- border
+                    fillPoly(layer, inner, theme.accent)
+                    content(layer, theme, theme.on_accent)
+                end
+                local bar = newBB(lw, lh, fills_colour and theme.accent or theme.ink)
+                if fills_colour then
+                    content(bar, theme, theme.on_accent)
+                else
+                    content(bar, swapped, theme.accent)
+                end
+                local left, right = x - 30 * k, x + 900 * k
+                local split = left + (right - left) * pct / 100
+                fillPoly(layer, inner, function(yy, x0, x1)
+                    local last = math.min(x1, math.floor(split - (yy - y) * 0.2) - 1) -- slanted edge
+                    if last >= x0 then layer:blitFrom(bar, x0, yy, x0, yy, last - x0 + 1, 1) end
+                end)
+                bar:free()
                 y = y + 220 * k
             else
                 local shape = { x, y + 6 * k, x + 560 * k, y, x + 545 * k, y + 86 * k, x + 8 * k, y + 92 * k }
@@ -650,11 +701,14 @@ end
 function PhantomMenu:init()
     local size = Screen:getSize()
     self.dimen = Geom:new { x = 0, y = 0, w = size.w, h = size.h }
-    local theme, use_colour = pickTheme()
-    rgb_mode = use_colour
-    self.canvas = newBB(size.w, size.h)
-    local cover = getCover(self.ui)
-    local ok, err = pcall(drawPhantom, self.canvas, getBookData(self.ui, self.state), cover, theme)
+    local cover
+    local ok, err = pcall(function()
+        local theme, use_colour = pickTheme()
+        rgb_mode = use_colour
+        self.canvas = newBB(size.w, size.h)
+        cover = getCover(self.ui)
+        drawPhantom(self.canvas, getBookData(self.ui, self.state), cover, theme)
+    end)
     if cover then cover:free() end
     if not ok then
         logger.warn("Phantom menu: failed to draw", err)

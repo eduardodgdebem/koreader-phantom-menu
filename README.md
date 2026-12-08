@@ -6,7 +6,7 @@ angle, a ransom-note title, a tilted calendar card, and a slanted menu with your
 
 <p align="center"><img src="screenshots/preview.png" width="420" alt="Phantom menu sleep screen preview"></p>
 
-On colour e-ink screens it can also be drawn in blue, yellow or red (mockups; colours look softer on a real screen):
+On colour e-ink screens it can also be drawn in blue, yellow or red (colours look softer on a real screen):
 
 <p align="center">
   <img src="screenshots/preview-persona3.png" width="260" alt="Persona 3 theme, blue">
@@ -21,6 +21,7 @@ Everything on it comes from the book that is open when the device goes to sleep:
 | Ransom-note title | the book's title (text in parentheses is dropped; long titles wrap to up to 3 lines) |
 | Tilted cover and the art texture behind it | the book's cover |
 | Menu: *Resume · Progress · Time* | current page, percentage read, and time left from KOReader's reading statistics |
+| Progress bar | the *Progress* row fills up with the percentage read |
 | Last menu row | *Series · Book n* when the book has a series, otherwise *Author* |
 | Calendar card | today's date, weekday, and time of day (*Morning*, *Afternoon*, *Late night*, …) |
 | Bottom ticker | author and series |
